@@ -14,7 +14,7 @@ const schema = a.schema({
       QuestSourceContent: a.string(),
       QuestSourceFrom: a.string(),
       QuestSourceLimit: a.datetime(),
-      QuestSourceCreated: a.enum(['pending','generated','fallback','failed']),
+      QuestSourceStatus: a.enum(['pending','generated','fallback','failed']),
       
     })
     .authorization((allow) => [allow.owner()]),
