@@ -25,7 +25,7 @@ const schema = a.schema({
     QuestContent:a.string(),
     QuestClient: a.string(),
     QuestLimit: a.datetime(),
-    IsDone: a.boolean(),
+    QuestIsDone: a.boolean(),
   })
   .authorization((allow)=>[allow.owner()]),
   });
