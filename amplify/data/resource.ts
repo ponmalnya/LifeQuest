@@ -7,19 +7,36 @@ specifies that any unauthenticated user can "create", "read", "update",
 and "delete" any "Todo" records.
 =========================================================================*/
 const schema = a.schema({
-  Todo: a
+  // cloudformationはアンダーバーつかえない
+  QuestSource: a
+  // idはamplifyが自動で定義してくれる
     .model({
-      content: a.string(),
+      QuestSourceContent: a.string(),
+      QuestSourceFrom: a.string(),
+      QuestSourceLimit: a.datetime(),
+      QuestSourceCreated: a.enum(['pending','generated','fallback','failed']),
+      
     })
-    .authorization((allow) => [allow.guest()]),
-});
+    .authorization((allow) => [allow.owner()]),
+  Quest: a
+  .model({
+    // ここにDBを定義
+    QuestName: a.string(),
+    QuestContent:a.string(),
+    QuestClient: a.string(),
+    QuestLimit: a.datetime(),
+    IsDone: a.boolean(),
+  })
+  .authorization((allow)=>[allow.owner()]),
+  });
 
 export type Schema = ClientSchema<typeof schema>;
 
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'identityPool',
+    // allow.ownerはuserPoolで評価されるためidentityPoolでは評価されない
+    defaultAuthorizationMode: 'userPool',
   },
 });
 
