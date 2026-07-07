@@ -1,4 +1,6 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { allowedNodeEnvironmentFlags } from 'process';
+import { generateQuest } from '../function/generatequest/resource';
 
 /*== STEP 1 ===============================================================
 The section below creates a Todo database table with a "content" field. Try
@@ -15,19 +17,27 @@ const schema = a.schema({
       QuestSourceFrom: a.string(),
       QuestSourceLimit: a.datetime(),
       QuestSourceCreated: a.enum(['pending','generated','fallback','failed']),
-      
     })
     .authorization((allow) => [allow.owner()]),
   Quest: a
   .model({
-    // ここにDBを定義
+    // ここにDBのモデルを定義
     QuestName: a.string(),
     QuestContent:a.string(),
     QuestClient: a.string(),
     QuestLimit: a.datetime(),
     IsDone: a.boolean(),
   })
-  .authorization((allow)=>[allow.owner()]),
+  .authorization((allow) => allow.owner()),
+  // authorizationはモデルのあとに付け足して認可対象を決める
+  generateQuest: a
+  .query()
+  .arguments({
+    message: (a.string())
+  })
+  .returns(a.string())
+  .handler(a.handler.function(generateQuest))
+  .authorization((allow)=>[allow.authenticated()]),
   });
 
 export type Schema = ClientSchema<typeof schema>;
