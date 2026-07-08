@@ -1,6 +1,6 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
-import { allowedNodeEnvironmentFlags } from 'process';
 import { generateQuest } from '../function/generatequest/resource';
+
 
 /*== STEP 1 ===============================================================
 The section below creates a Todo database table with a "content" field. Try
@@ -50,6 +50,8 @@ export const data = defineData({
   },
 });
 
+export const PROFILE_ID = "jp.anthropic.claude-sonnet-4-5-20250929-v1:0"
+export const MODEL_ID = "anthropic.claude-sonnet-4-5-20250929-v1:0"
 /*== STEP 2 ===============================================================
 Go to your frontend source code. From your client-side code, generate a
 Data client to make CRUDL requests to your table. (THIS SNIPPET WILL ONLY
