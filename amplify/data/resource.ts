@@ -16,7 +16,7 @@ const schema = a.schema({
       QuestSourceContent: a.string(),
       QuestSourceFrom: a.string(),
       QuestSourceLimit: a.datetime(),
-      QuestSourceCreated: a.enum(['pending','generated','fallback','failed']),
+      QuestSourceStatus: a.enum(['pending','generated','fallback','failed']),
     })
     .authorization((allow) => [allow.owner()]),
   Quest: a
@@ -26,7 +26,7 @@ const schema = a.schema({
     QuestContent:a.string(),
     QuestClient: a.string(),
     QuestLimit: a.datetime(),
-    IsDone: a.boolean(),
+    QuestIsDone: a.boolean(),
   })
   .authorization((allow) => allow.owner()),
   // authorizationはモデルのあとに付け足して認可対象を決める
