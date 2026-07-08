@@ -1,6 +1,7 @@
 import { defineBackend } from '@aws-amplify/backend';
 import { auth } from './auth/resource';
-import { data,MODEL_ID,PROFILE_ID} from './data/resource';
+import { data} from './data/resource';
+import { PROFILE_ID,MODEL_ID } from './function/generatequest/resource';
 import { generateQuest } from './function/generatequest/resource';
 import { Effect,PolicyStatement } from 'aws-cdk-lib/aws-iam';
 
