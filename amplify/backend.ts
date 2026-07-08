@@ -21,7 +21,7 @@ backend.generateQuest.resources.lambda.addToRolePolicy(
     actions:["bedrock:InvokeModel"],
     resources:[
       `arn:aws:bedrock:*:${backend.stack.account}:inference-profile/${PROFILE_ID}`,
-      `arn:aws:bedrock:ap-northeast-1::foundation-model/${MODEL_ID}`
+      `arn:aws:bedrock:*::foundation-model/${MODEL_ID}`
     ],
 
   })
