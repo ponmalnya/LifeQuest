@@ -16,6 +16,7 @@ const schema = a.schema({
       QuestSourceContent: a.string(),
       QuestSourceFrom: a.string(),
       QuestSourceLimit: a.datetime(),
+      // 二重生成を防ぐためにgeneratingは要検討
       QuestSourceStatus: a.enum(['pending','generated','fallback','failed']),
     })
     .authorization((allow) => [allow.owner()]),
@@ -28,17 +29,26 @@ const schema = a.schema({
     QuestLimit: a.datetime(),
     QuestIsDone: a.boolean(),
   })
-  .authorization((allow) => allow.owner()),
+  // QuestClient を owner 欄にする → Lambda が owner を手動セットできる
+  .authorization((allow) => [allow.ownerDefinedIn('QuestClient')]),
   // authorizationはモデルのあとに付け足して認可対象を決める
   generateQuest: a
-  .query()
+  .mutation()
+  // フロントから受け取る情報
   .arguments({
-    message: (a.string())
+    // sourceのIDはデータモデルの方に書かなくてもいいだけでargumentには明示的に書く
+    SourceId: a.string().required(),
+    message: (a.string()),
   })
-  .returns(a.string())
+  .returns(a.customType({
+    QuestName: a.string(),
+    QuestContent: a.string()
+  }))
   .handler(a.handler.function(generateQuest))
   .authorization((allow)=>[allow.authenticated()]),
-  });
+  })
+  // スキーマレベルで関数にDBアクセスを付与（allow.resourceはモデル個別には付けられない）
+  .authorization((allow) => [allow.resource(generateQuest)]);
 
 export type Schema = ClientSchema<typeof schema>;
 
