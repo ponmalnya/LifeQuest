@@ -114,7 +114,7 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
         pushLog(`generateQuest errors: ${JSON.stringify(errors)}`)
       } else {
         pushLog(`generateQuest ok: ${JSON.stringify(data)}`)
-        // 戻り値は { QuestName, QuestContent } のみで id を含まない → Quest.list を refetch 必須
+        // 戻り値は { QuestName, QuestClient, QuestContent } のみで id を含まない → Quest.list を refetch 必須
         await refresh()
       }
     } catch (e) {
@@ -202,6 +202,7 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
               <div style={{ fontWeight: 600 }}>
                 {q.QuestIsDone ? '✅' : '⬜'} {q.QuestName}
               </div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>依頼主：{q.QuestClient ?? '—'}</div>
               <div style={{ fontSize: 14 }}>{q.QuestContent}</div>
             </li>
           ))}
