@@ -27,6 +27,8 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
   const [sources, setSources] = useState<QuestSource[]>([])
   const [quests, setQuests] = useState<Quest[]>([])
   const [log, setLog] = useState<string[]>([])
+  // log はコメントアウト中のデバッグパネルでのみ表示する。noUnusedLocals を通すための参照。
+  void log
 
   // 登録フォーム
   const [content, setContent] = useState('')
@@ -138,20 +140,20 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
 
       {/* Step 6-(c): 登録フォーム */}
       <section style={box}>
-        <h2 style={{ marginTop: 0 }}>Origin（QuestSource）登録</h2>
+        <h2 style={{ marginTop: 0 }}>やることを入力</h2>
         <form onSubmit={createSource} style={{ display: 'grid', gap: 8 }}>
           <input
-            placeholder="内容（QuestSourceContent）必須"
+            placeholder="内容（必須）"
             value={content}
             onChange={(e) => setContent(e.target.value)}
           />
           <input
-            placeholder="出所（QuestSourceFrom）任意"
+            placeholder="依頼人（任意）"
             value={from}
             onChange={(e) => setFrom(e.target.value)}
           />
           <label style={{ fontSize: 13 }}>
-            期限（QuestSourceLimit）任意{' '}
+            期限（任意）{' '}
             <input type="datetime-local" value={limit} onChange={(e) => setLimit(e.target.value)} />
           </label>
           <button type="submit" disabled={creating || !content.trim()}>
@@ -163,7 +165,7 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
       {/* Step 6-(d): 一覧＋生成ボタン */}
       <section style={box}>
         <h2 style={{ marginTop: 0 }}>
-          QuestSource 一覧{loadingList ? '（読み込み中…）' : ` (${sources.length})`}
+          やること一覧{loadingList ? '（読み込み中…）' : ` (${sources.length})`}
         </h2>
         {sources.length === 0 && <p>まだありません。上のフォームから登録してください。</p>}
         <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 8 }}>
@@ -209,7 +211,7 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
         </ul>
       </section>
 
-      {/* Step 6-(b): 生の JSON 垂れ流し＋errors ログを常設デバッグパネルに残す */}
+      {/* Step 6-(b): 生の JSON 垂れ流し＋errors ログの常設デバッグパネル（必要になったらコメントを外す）
       <details style={box}>
         <summary style={{ cursor: 'pointer' }}>debug（生 JSON / errors ログ）</summary>
         <h3>log</h3>
@@ -225,6 +227,7 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
           {JSON.stringify(quests, null, 2)}
         </pre>
       </details>
+      */}
     </main>
   )
 }
