@@ -25,12 +25,15 @@ const schema = a.schema({
     // ここにDBのモデルを定義
     QuestName: a.string(),
     QuestContent:a.string(),
+    // フレーバー上の依頼主名（取得元 QuestSourceFrom を元にLLMが生成。例:「几帳面な暦の番人」）
     QuestClient: a.string(),
+    // 認可用の所有者欄（旧QuestClientの役割。役割に合わせて改名）
+    QuestOwner: a.string(),
     QuestLimit: a.datetime(),
     QuestIsDone: a.boolean(),
   })
-  // QuestClient を owner 欄にする → Lambda が owner を手動セットできる
-  .authorization((allow) => [allow.ownerDefinedIn('QuestClient')]),
+  // QuestOwner を owner 欄にする → Lambda が owner を手動セットできる
+  .authorization((allow) => [allow.ownerDefinedIn('QuestOwner')]),
   // authorizationはモデルのあとに付け足して認可対象を決める
   generateQuest: a
   .mutation()
@@ -42,6 +45,7 @@ const schema = a.schema({
   })
   .returns(a.customType({
     QuestName: a.string(),
+    QuestClient: a.string(),
     QuestContent: a.string()
   }))
   .handler(a.handler.function(generateQuest))
