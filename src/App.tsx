@@ -38,7 +38,11 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
   // loading state（Bedrock は数秒かかる／連打で多重生成を防ぐ）
   const [loadingList, setLoadingList] = useState(false)
   const [creating, setCreating] = useState(false)
-  const [generatingId, setGeneratingId] = useState<string | null>(null)
+  // 生成中の QuestSource id の集合。単一値だと別の行の生成開始で上書きされ、
+  // 生成中の行のボタンが復活して重複生成できてしまうため、行ごとに持つ。
+  const [generatingIds, setGeneratingIds] = useState<ReadonlySet<string>>(new Set())
+  // setState の反映は再レンダー待ちなので、連打の即時ガードは ref で同期的に行う
+  const inFlightIds = useRef(new Set<string>())
 
   // 重なった refresh の順序逆転で新しい state が古い結果に潰されるのを防ぐ latest-wins ガード
   const refreshSeq = useRef(0)
@@ -106,7 +110,9 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
 
   // Step 6-(d): 生成（custom mutation は client.mutations の下。models ではない）
   async function generate(source: QuestSource) {
-    setGeneratingId(source.id)
+    if (inFlightIds.current.has(source.id)) return
+    inFlightIds.current.add(source.id)
+    setGeneratingIds(new Set(inFlightIds.current))
     try {
       const { data, errors } = await client.mutations.generateQuest({
         SourceId: source.id,
@@ -122,7 +128,8 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
     } catch (e) {
       pushLog(`generateQuest threw: ${String(e)}`)
     } finally {
-      setGeneratingId(null)
+      inFlightIds.current.delete(source.id)
+      setGeneratingIds(new Set(inFlightIds.current))
     }
   }
 
@@ -180,10 +187,10 @@ function Home({ signOut, email }: { signOut?: () => void; email: string }) {
                 type="button"
                 onClick={() => generate(s)}
                 // 生成済みは押下不可にして二重生成を暫定的に防ぐ（失敗時は pending のままなので再試行できる）
-                disabled={generatingId === s.id || s.QuestSourceStatus === 'generated'}
+                disabled={generatingIds.has(s.id) || s.QuestSourceStatus === 'generated'}
                 style={{ marginTop: 6 }}
               >
-                {generatingId === s.id
+                {generatingIds.has(s.id)
                   ? '生成中…（数秒）'
                   : s.QuestSourceStatus === 'generated'
                     ? '生成完了'
