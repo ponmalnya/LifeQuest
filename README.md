@@ -3,7 +3,7 @@
 日々のやることや予定をゲームのクエスト風に管理するアプリ
 
 ## URL 
-https://main.dcdxz3jhmqat7.amplifyapp.com/
+現在公開停止中
 
 # 現状できること
 
